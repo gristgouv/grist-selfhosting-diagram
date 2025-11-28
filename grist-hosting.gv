@@ -1,0 +1,114 @@
+digraph {
+ compound=true
+ nodesep=1
+ margin=2
+
+ use [
+  label="Je veux utiliser Grist"
+ ];
+
+needs_data_sovereignty [
+  label="Dois-je maitriser\nle stockage de mes données ?"
+];
+
+SAAS [
+  label="Je peux m'héberger\nchez quelqu'un d'autre"
+  color="limegreen"
+  URL="https://blog.codinghorror.com/content/images/2019/02/there-is-no-cloud.png"
+  target="_blank"
+];
+
+have_admin_sys_abilities [
+  label="J'ai des compétences\nd'administration système"
+];
+
+desktop [
+  label="Grist Desktop"
+  color="limegreen"
+  URL="https://github.com/gristlabs/grist-desktop/releases"
+  target="_blank"
+];
+
+subgraph cluster_non_scalable {
+  rankdir="LR";
+  label="Instances non scalables";
+  style=dotted;
+  
+  YunoHost [
+    color="limegreen"
+    URL="https://apps.yunohost.org/app/grist"
+    target="_blank"
+  ];
+  GristOmnibus [
+    color="limegreen"
+    URL="https://github.com/gristlabs/grist-omnibus"
+    target="_blank"
+  ];
+ }
+
+subgraph cluster_scalables {
+    rankdir="LR";
+    label="Instances scalables";
+    style=dotted;
+
+    containers [
+      label="conteneurs"
+    ];
+    orchestrator [
+      label="Kubernetes"
+      color="limegreen"
+      URL="https://github.com/numerique-gouv/helm-charts/tree/main/charts/grist"
+      target="_blank"
+    ];
+    symlink [
+      color="coral"
+      URL="https://fiat-tux.fr/2023/06/06/linfrastructure-technique-de-framaspace/"
+      target="_blank"
+    ];
+    bare_metal [
+      label="multi machines"
+      color="coral"
+    ];
+    docker [
+      label="docker"
+      color="limegreen"
+      URL="https://github.com/gristgouv/grist-docker-image"
+      target="_blank"
+    ];
+    lxc [
+      label="lxc"
+      color="coral"
+    ];
+
+    containers -> lxc
+    containers -> docker
+ }
+
+ use -> desktop [
+  label="Localement"
+ ]
+ use -> needs_data_sovereignty [
+  label="En ligne"
+ ]
+ needs_data_sovereignty -> SAAS [
+  dir=both
+  label="Non"
+  arrowtail="odot"
+ ]
+ needs_data_sovereignty -> have_admin_sys_abilities [
+  label="Oui"
+ ]
+ have_admin_sys_abilities -> SAAS [
+  dir=both label="Non"
+  arrowtail="odot"
+ ]
+ have_admin_sys_abilities -> symlink [
+  label="Oui"
+  lhead=cluster_scalables
+ ]
+ have_admin_sys_abilities -> YunoHost [
+  dir=both arrowtail="tee"
+  label="Faible ou peu de temps"
+  lhead=cluster_non_scalable
+ ]
+}
